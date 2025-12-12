@@ -1,0 +1,74 @@
+
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI 멀티미디어활용 - 기말프로젝트</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; max-width: 900px; margin: 32px auto; padding: 0 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+    textarea { width: 100%; min-height: 120px; padding: 12px; border-radius: 10px; border: 1px solid #ccc; font-size: 16px; }
+    button { padding: 10px 14px; border-radius: 10px; border: 1px solid #333; background: #111; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f6f6f6; border-radius: 12px; padding: 12px; }
+    .hint { color: #555; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>AI 멀티미디어활용 기말프로젝트</h1>
+  <p class="hint">GitHub Pages(프론트) + Replit(백엔드)로 LLM API를 연결한 간단한 웹 서비스</p>
+
+  <div class="card">
+    <h3>질문 입력</h3>
+    <textarea id="q" placeholder="예) AI 멀티미디어 프로젝트 아이디어 3개 추천해줘"></textarea>
+    <button id="sendBtn">전송</button>
+    <p class="hint" id="status"></p>
+
+    <h3>응답</h3>
+    <pre id="out">여기에 결과가 표시됩니다.</pre>
+  </div>
+
+<script>
+  // ✅ 这里填你的 Replit 地址（你只需要改这一行）
+  const API_BASE = "https://python-core--zongxinwan.replit.app";
+
+  const sendBtn = document.getElementById("sendBtn");
+  const statusEl = document.getElementById("status");
+  const qEl = document.getElementById("q");
+  const outEl = document.getElementById("out");
+
+  sendBtn.onclick = async () => {
+    const text = qEl.value.trim();
+    if (!text) { statusEl.textContent = "先输入问题"; return; }
+
+    sendBtn.disabled = true;
+    statusEl.textContent = "请求中...";
+    outEl.textContent = "";
+
+    try {
+      const res = await fetch(`${API_BASE}/api/chat`, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ text })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "API error");
+
+      outEl.textContent = data.answer || "(empty)";
+      statusEl.textContent = "完成 ✅";
+    } catch (e) {
+      statusEl.textContent = "出错: " + e.message;
+      outEl.textContent =
+        "常见原因：\n" +
+        "1) Replit 没在运行\n" +
+        "2) 后端没有 /api/chat 接口\n" +
+        "3) Replit 没设置 OPENAI_API_KEY\n";
+    } finally {
+      sendBtn.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>
